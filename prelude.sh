@@ -24,7 +24,8 @@ check_for_differences() {
     fi
 
     eval "$command_find" | sort > /tmp/results.find
-    eval "$command_fd"   | sort > /tmp/results.fd
+    # fd appends a slash to directories, while find prints the path without it.
+    eval "$command_fd" | sed 's:/$::' | sort > /tmp/results.fd
 
     if diff -q /tmp/results.fd /tmp/results.find > /dev/null; then
         NUM_RESULTS=$(wc -l /tmp/results.fd | cut -d' ' -f 1)
